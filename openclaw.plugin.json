@@ -1,0 +1,30 @@
+{
+  "id": "go-cqhttp",
+  "channels": ["go-cqhttp"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accounts": {
+        "type": "object",
+        "description": "Multiple go-cqhttp accounts support",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string", "description": "Account display name" },
+            "enabled": { "type": "boolean", "default": true, "description": "Enable/disable this account" },
+            "host": { "type": "string", "default": "0.0.0.0", "description": "WebSocket server bind host" },
+            "port": { "type": "number", "default": 8080, "description": "WebSocket server port" },
+            "accessToken": { "type": "string", "description": "Access token for authentication (optional)" },
+            "allowFrom": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Allowed QQ numbers (for DM pairing)"
+            },
+            "dmPolicy": { "type": "string", "enum": ["pairing", "open", "allowlist"], "default": "pairing" }
+          }
+        }
+      }
+    }
+  }
+}

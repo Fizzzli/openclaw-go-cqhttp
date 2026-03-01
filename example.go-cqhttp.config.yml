@@ -1,0 +1,44 @@
+# go-cqhttp 示例配置文件
+# 用于与 OpenClaw 集成
+
+account:
+  uin: 123456789           # 你的 QQ 号
+  password: ''             # 留空使用扫码登录
+  encrypt: false           # 是否加密密码
+  status: 0                # 在线状态
+  relogin:
+    delay: 3
+    interval: 3
+    max-times: 0
+
+message:
+  post-format: string      # 消息格式：string 或 array
+  ignore-invalid-cqcode: false
+
+output:
+  log-level: warn
+  log-colorful: true
+
+# 连接服务列表
+servers:
+  - ws-reverse:            # 反向 WebSocket 配置
+      # Docker 部署场景:
+      # 场景 A: go-cqhttp 在主机，OpenClaw 在 Docker (Linux)
+      universal: ws://192.168.x.1:8080/ws
+      
+      # 场景 B: go-cqhttp 在主机，OpenClaw 在 Docker (macOS/Windows)
+      # universal: ws://host.docker.internal:8080/ws
+      
+      # 场景 C: go-cqhttp 和 OpenClaw 在同一 Docker 网络
+      # universal: ws://openclaw:8080/ws
+      
+      # 场景 D: Host 网络模式
+      # universal: ws://127.0.0.1:8080/ws
+      
+      # 如果 OpenClaw 配置了 accessToken:
+      # universal: ws://host:port/ws?access_token=YOUR_TOKEN
+      max-parallel: 1      # 最大连接数
+
+# 可选：访问令牌（推荐在公网部署时配置）
+default-middlewares: &default
+  access-token: 'YOUR_SECRET_TOKEN'  # 与 OpenClaw 的 accessToken 保持一致

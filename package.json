@@ -1,0 +1,30 @@
+{
+  "name": "@openclaw/go-cqhttp",
+  "version": "2026.2.27",
+  "private": true,
+  "description": "OpenClaw go-cqhttp channel plugin",
+  "type": "module",
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "channel": {
+      "id": "go-cqhttp",
+      "label": "go-cqhttp",
+      "selectionLabel": "go-cqhttp (QQ)",
+      "docsPath": "/channels/go-cqhttp",
+      "docsLabel": "go-cqhttp",
+      "blurb": "QQ bot integration via go-cqhttp reverse WebSocket.",
+      "order": 80,
+      "quickstartAllowFrom": true
+    },
+    "install": {
+      "npmSpec": "@openclaw/go-cqhttp",
+      "localPath": "extensions/go-cqhttp",
+      "defaultChoice": "local"
+    }
+  },
+  "dependencies": {
+    "ws": "^8.19.0"
+  }
+}

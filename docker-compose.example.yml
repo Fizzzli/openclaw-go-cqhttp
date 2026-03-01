@@ -1,0 +1,129 @@
+# go-cqhttp + OpenClaw Docker Compose 示例
+
+## 方案 A：两个容器（推荐）
+
+```yaml
+version: '3.8'
+
+services:
+  openclaw:
+    image: openclaw/openclaw:latest
+    container_name: openclaw
+    networks:
+      - openclaw-net
+    volumes:
+      - ./openclaw-config:/home/node/.openclaw
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+
+  go-cqhttp:
+    image: mrz3/go-cqhttp:latest
+    container_name: go-cqhttp
+    networks:
+      - openclaw-net
+    volumes:
+      - ./go-cqhttp:/data
+    depends_on:
+      - openclaw
+    restart: unless-stopped
+
+networks:
+  openclaw-net:
+    driver: bridge
+```
+
+**go-cqhttp/config.yml:**
+```yaml
+servers:
+  - ws-reverse:
+      universal: ws://openclaw:8080/ws?access_token=YOUR_TOKEN
+```
+
+---
+
+## 方案 B：OpenClaw 映射端口，go-cqhttp 在主机
+
+```yaml
+version: '3.8'
+
+services:
+  openclaw:
+    image: openclaw/openclaw:latest
+    container_name: openclaw
+    ports:
+      - "8080:8080"    # go-cqhttp WebSocket
+      - "18789:18789"  # Gateway
+    volumes:
+      - ./openclaw-config:/home/node/.openclaw
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+```
+
+**go-cqhttp/config.yml (Linux):**
+```yaml
+servers:
+  - ws-reverse:
+      universal: ws://192.168.x.1:8080/ws
+```
+
+**go-cqhttp/config.yml (macOS/Windows):**
+```yaml
+servers:
+  - ws-reverse:
+      universal: ws://host.docker.internal:8080/ws
+```
+
+---
+
+## 方案 C：Host 网络模式（最简单）
+
+```yaml
+version: '3.8'
+
+services:
+  openclaw:
+    image: openclaw/openclaw:latest
+    container_name: openclaw
+    network_mode: host
+    volumes:
+      - ./openclaw-config:/home/node/.openclaw
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+```
+
+**go-cqhttp/config.yml:**
+```yaml
+servers:
+  - ws-reverse:
+      universal: ws://127.0.0.1:8080/ws
+```
+
+---
+
+## 快速开始
+
+```bash
+# 1. 创建目录
+mkdir -p openclaw-config go-cqhttp
+
+# 2. 复制配置文件
+cp example.go-cqhttp.config.yml go-cqhttp/config.yml
+
+# 3. 编辑配置，设置正确的连接地址和 access_token
+
+# 4. 启动
+docker-compose up -d
+
+# 5. 查看日志
+docker-compose logs -f
+```
+
+## 注意事项
+
+1. **Access Token**: 生产环境务必配置
+2. **网络**: 确保容器能互相访问
+3. **持久化**: 挂载卷保存配置和登录状态
+4. **时区**: 设置 `TZ=Asia/Shanghai` 避免时间问题
